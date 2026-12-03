@@ -1,28 +1,23 @@
-import {
-  ArgumentMetadata,
-  Injectable,
-  PipeTransform,
-  UnprocessableEntityException,
-} from '@nestjs/common';
-import { type ZodType } from 'zod';
+import { ArgumentMetadata, Injectable, PipeTransform, UnprocessableEntityException } from '@nestjs/common'
+import { type ZodType } from 'zod'
 
 @Injectable()
 export class ZodValidationPipe implements PipeTransform {
   constructor(private readonly schema: ZodType) {}
 
   transform(value: unknown, metadata: ArgumentMetadata) {
-    const result = this.schema.safeParse(value);
+    const result = this.schema.safeParse(value)
 
     if (!result.success) {
       throw new UnprocessableEntityException({
         message: 'Validation failed',
         errors: result.error.issues.map((issue) => ({
           field: issue.path.join('.'),
-          message: issue.message,
-        })),
-      });
+          message: issue.message
+        }))
+      })
     }
 
-    return result.data;
+    return result.data
   }
 }

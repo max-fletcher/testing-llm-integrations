@@ -1,9 +1,13 @@
-import { Module } from '@nestjs/common';
-import { createObserveModule } from '@nestjs/observe';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
+import { Module } from '@nestjs/common'
+import { createObserveModule } from '@nestjs/observe'
+import { AppController } from './app.controller.js'
+import { AppService } from './app.service.js'
+import { GeminiApiModule } from './ai/gemini-api/gemini-api.module.js'
+import { ConfigModule } from '@nestjs/config'
+import { ConversationsModule } from './ai/conversations/conversations.module.js'
+import { PrismaModule } from './prisma/prisma.module.js'
 
-export const { ObserveModule, ObserveInstrument } = createObserveModule();
+export const { ObserveModule, ObserveInstrument } = createObserveModule()
 
 @Module({
   imports: [
@@ -13,10 +17,17 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ObserveModule.forRoot({
       appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
       appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
-      serviceId: 'testing-llm-integrations',
+      serviceId: 'testing-llm-integrations'
     }),
+    // For importing .env variables
+    ConfigModule.forRoot({
+      isGlobal: true
+    }),
+    PrismaModule,
+    GeminiApiModule,
+    ConversationsModule
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService]
 })
 export class AppModule {}
