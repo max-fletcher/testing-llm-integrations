@@ -9,12 +9,19 @@ export class ZodValidationPipe implements PipeTransform {
     const result = this.schema.safeParse(value)
 
     if (!result.success) {
+      const formattedErrors: Record<string, string> = {}
+
+      result.error.issues.forEach((err) => {
+        const field = String(err.path[0] ?? 'unknown')
+
+        if (!formattedErrors[field]) {
+          formattedErrors[field] = err.message
+        }
+      })
+
       throw new UnprocessableEntityException({
         message: 'Validation failed',
-        errors: result.error.issues.map((issue) => ({
-          field: issue.path.join('.'),
-          message: issue.message
-        }))
+        errors: formattedErrors
       })
     }
 

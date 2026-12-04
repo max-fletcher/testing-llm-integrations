@@ -1,0 +1,168 @@
+Recommended learning roadmap
+1. Improve conversation management
+   Do this next
+   Your current implementation works, but there are some important gaps.
+   
+   Focus on:
+   - Conversation pagination (list a user's conversations).
+   - Rename and delete conversations.
+   - Message pagination.
+   - Handle Gemini API failures without losing the user's message.
+   - Handle concurrent messages sent to the same conversation.
+   - Add proper error handling for API timeouts and rate limits.
+   What you'll learn: Database design, transactions, error handling, concurrency, and API design.
+2. Token usage and context management
+   
+   Currently, you're sending the latest 20 messages to Gemini.
+   
+   This is a simple approach, but it has limitations: 20 long messages could exceed the model's context budget, while 20 short messages might use very little of it.
+   
+   Learn:
+   - What tokens are.
+   - Input tokens vs. output tokens.
+   - Context windows.
+   - Token counting.
+   - Token usage and cost tracking.
+   - Conversation summarization.
+   Eventually, replace your fixed 20-message limit with a token-budget-based approach.
+   
+   What you'll learn: How production applications manage LLM context and costs.
+3. Structured outputs
+   Next LLM concept
+   So far, Gemini returns plain text.
+   
+   But imagine asking Gemini to extract information from a job description:
+   {
+     "jobTitle": "Backend Developer",
+     "requiredSkills": ["Node.js", "PostgreSQL"],
+     "experience": 3
+   }
+   
+   
+   Learn how to:
+   - Request JSON responses.
+   - Define response schemas.
+   - Validate generated responses with Zod.
+   - Handle invalid or incomplete outputs.
+   What you'll learn: How to make LLM responses predictable enough for application logic.
+4. Function calling (tool calling)
+   Important
+   This is one of the most useful capabilities to learn.
+   
+   Currently, Gemini can only generate responses. With function calling, it can request that your application execute a function.
+   
+   For example, you could give Gemini access to:
+   getWeather({ city: string })
+   
+   
+   The flow becomes:
+   1. User asks: "What's the weather in Dhaka?"
+   2. Gemini determines that it needs the weather tool.
+   3. Your NestJS application executes getWeather().
+   4. Your application sends the tool result back to Gemini.
+   5. Gemini generates a natural-language response.
+   Important: Gemini doesn't execute your TypeScript function itself. Your application is responsible for executing it.
+   
+   Learn:
+   - Function declarations.
+   - Tool calling configuration.
+   - Tool call responses.
+   - Multi-step tool execution.
+   - Tool validation and permissions.
+   What you'll learn: How to build AI applications that can actually perform actions.
+5. Streaming responses
+   
+   Instead of waiting for Gemini to generate an entire response, stream the response to your frontend as it is generated.
+   
+   Learn:
+   - Server-Sent Events (SSE).
+   - Streaming Gemini responses.
+   - Handling partial responses.
+   - Persisting the completed response.
+   - Handling interrupted streams.
+   This is particularly useful when building ChatGPT-like interfaces.
+6. Embeddings and vector databases
+   
+   Now move into RAG (Retrieval-Augmented Generation).
+   
+   Imagine uploading a PDF containing technical documentation and asking:
+   
+   "What does this document say about database indexing?"
+   
+   Gemini doesn't automatically know the contents of your uploaded PDF. You need to retrieve relevant information and provide it as context.
+   
+   Learn:
+   - What embeddings are.
+   - Semantic similarity.
+   - Vector databases.
+   - Chunking documents.
+   - Similarity search.
+   - PostgreSQL with pgvector.
+   What you'll learn: How to build applications that answer questions using external knowledge.
+7. RAG implementation
+   
+   Combine everything from the previous step.
+   
+   A typical RAG workflow:
+   Upload document
+   
+   
+   Extract text and split into chunks
+   
+   
+   Generate embeddings
+   
+   
+   Store embeddings in PostgreSQL / pgvector
+   
+   
+   User asks a question
+   
+   
+   Retrieve relevant chunks
+   
+   
+   Send retrieved context + question to Gemini
+   
+   
+   What you'll learn: How to build document assistants, knowledge-base chatbots, and enterprise search applications.
+8. Production considerations
+   
+   Finally, explore:
+   - Rate limiting and API quotas.
+   - Prompt injection and untrusted input.
+   - Authentication and authorization.
+   - Logging and observability.
+   - Retry strategies and exponential backoff.
+   - Background jobs for document processing.
+   - Caching.
+   - Evaluation of LLM responses.
+   What you'll learn: How to make AI-powered features reliable and safe in real applications.
+What I'd implement in your current project
+Rather than building separate throwaway examples for every concept, I'd evolve your existing NestJS application.
+Stage	Feature to implement
+1	Conversation CRUD and error handling
+2	Token usage tracking and context management
+3	Structured JSON responses
+4	Function calling (weather API or calculator)
+5	Streaming responses using SSE
+6	PDF upload and text extraction
+7	Embeddings and pgvector
+8	Complete RAG implementation
+
+One important distinction
+You don't need to learn everything associated with AI engineering.
+
+For full-stack development, I'd prioritize these:
+- LLM APIs and prompt engineering.
+- Structured outputs.
+- Function/tool calling.
+- Embeddings and RAG.
+- Streaming.
+- Token and cost management.
+- Production integration and security.
+You can leave model training, fine-tuning, deep learning, neural network architecture, and mathematical foundations for another time.
+
+My recommendation: Start with Stage 1, but don't spend too long polishing CRUD. Once you have reliable conversation management, move to structured outputs and then function calling. Those two will teach you much more about what makes LLM integration different from ordinary API integration.
+
+We can work through each stage incrementally, using your existing NestJS + Prisma + Gemini project rather than starting over.
