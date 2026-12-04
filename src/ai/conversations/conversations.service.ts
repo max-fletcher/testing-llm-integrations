@@ -3,6 +3,8 @@ import type { Content } from '@google/genai'
 import { GeminiApiService } from '../gemini-api/gemini-api.service.js'
 import { PrismaService } from '../../prisma/prisma.service.js'
 import { TGeminiGenerateResponseDto } from '../schemas/prompt.schema.js'
+import { TPaginationZodValDto } from '../../common/validators/pagination.schema.js'
+import { Prisma } from '../../generated/prisma/client.js'
 
 @Injectable()
 export class ConversationsService {
@@ -36,7 +38,9 @@ export class ConversationsService {
     return conversation
   }
 
-  async getMessages(conversationId: string) {
+  async getMessages(conversationId: string, query: TPaginationZodValDto) {
+    const { limit: limit, page, orderBy, order } = query
+
     const conversation = await this.prisma.conversation.findUnique({
       where: { id: conversationId },
       select: { id: true }
@@ -46,12 +50,38 @@ export class ConversationsService {
       throw new NotFoundException('Conversation not found')
     }
 
-    return this.prisma.message.findMany({
+    const skip = (page - 1) * limit
+    const options: Prisma.MessageFindManyArgs = {
+      take: limit,
+      skip,
       where: { conversationId },
+      select: {
+        id: true,
+        conversationId: true,
+        role: true,
+        content: true,
+        createdAt: true
+      },
       orderBy: {
-        createdAt: 'asc'
+        [orderBy]: order
       }
-    })
+    }
+
+    const [messages, total] = await Promise.all([this.prisma.message.findMany(options), this.prisma.message.count()])
+    const next = limit + skip < total
+    const previous = page > 1
+
+    const result = {
+      limit,
+      page,
+      total,
+      next,
+      previous,
+      totalPages: Math.ceil(total / limit),
+      messages
+    }
+
+    return result
   }
 
   async sendMessage(conversationId: string, message: string) {
